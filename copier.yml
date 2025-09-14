@@ -1,0 +1,53 @@
+_min_copier_version: "9.2.0"
+_templates_suffix: ""
+_subdirectory: "{{ project_slug }}"
+
+project_name:
+  type: str
+  default: Example Project
+
+project_slug:
+  type: str
+  default: example-project
+  help: Kebab-case, used for dist name & CLI entrypoint.
+
+package_name:
+  type: str
+  default: example_project
+  help: Snake_case, top-level Python package.
+
+description:
+  type: str
+  default: A Python project using uv + ruff.
+
+author_name:
+  type: str
+  default: Your Name
+
+author_email:
+  type: str
+  default: you@example.com
+
+license:
+  type: str
+  choices: [MIT, Apache-2.0, BSD-3-Clause, Proprietary]
+  default: MIT
+
+python_version:
+  type: str
+  default: "3.12"
+
+init_git:
+  type: bool
+  default: true
+
+_tasks:
+  - "uv sync --group dev"
+  - "uv run pre-commit install"
+  - "{% if init_git %}git init && git add -A && git commit -m 'chore: scaffold project'{% endif %}"
+
+# Prevent template repo’s own files from leaking into generated projects
+_exclude:
+  - hooks/*
+  - README.md        # keep template's README for contributors, but don't copy
+  - .editorconfig    # template-level one; project has its own
