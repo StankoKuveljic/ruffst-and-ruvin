@@ -1,17 +1,17 @@
 _min_copier_version: "9.2.0"
 _templates_suffix: ""
-_subdirectory: "{{ project_slug }}"
+_subdirectory: "project_template"
 
 project_name:
   type: str
   default: Example Project
 
-project_slug:
+package_name:
   type: str
   default: example-project
   help: Kebab-case, used for dist name & CLI entrypoint.
 
-package_name:
+package_module:
   type: str
   default: example_project
   help: Snake_case, top-level Python package.
@@ -28,11 +28,6 @@ author_email:
   type: str
   default: you@example.com
 
-license:
-  type: str
-  choices: [MIT, Apache-2.0, BSD-3-Clause, Proprietary]
-  default: MIT
-
 python_version:
   type: str
   default: "3.12"
@@ -42,12 +37,14 @@ init_git:
   default: true
 
 _tasks:
-  - "uv sync --group dev"
-  - "uv run pre-commit install"
-  - "{% if init_git %}git init && git add -A && git commit -m 'chore: scaffold project'{% endif %}"
+  # 1) Initialize the repo first (only if requested)
+  - "{% if init_git %} git init {% endif %}"
 
-# Prevent template repo’s own files from leaking into generated projects
-_exclude:
-  - hooks/*
-  - README.md        # keep template's README for contributors, but don't copy
-  - .editorconfig    # template-level one; project has its own
+  # 2) Create the venv + install deps
+  - "uv sync --group dev"
+
+  # 3) Install pre-commit hooks into .git/hooks (only if a repo exists)
+  - "{% if init_git %} uv run pre-commit install --install-hooks {% endif %}"
+
+  # 4) First commit (optional)
+  - "{% if init_git %} bash -c 'if [ ! -f .git/refs/heads/main ] && [ ! -f .git/refs/heads/master ]; then git add -A && git commit -m \"chore: scaffold project\"; fi' {% endif %}"
