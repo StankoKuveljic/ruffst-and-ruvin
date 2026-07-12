@@ -40,8 +40,9 @@ _tasks:
   # 1) Initialize the repo first (only if requested)
   - "{% if init_git %} git init {% endif %}"
 
-  # 2) Create the venv + install deps
-  - "uv sync --group dev"
+  # 2) Ensure the selected Python exists, then create the venv + install deps
+  - "uv python install {{ python_version }}"
+  - "uv sync --python {{ python_version }} --group dev"
 
   # 3) Install pre-commit hooks into .git/hooks (only if a repo exists)
   - "{% if init_git %} uv run pre-commit install --install-hooks {% endif %}"

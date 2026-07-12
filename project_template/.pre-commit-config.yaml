@@ -1,7 +1,7 @@
-# .pre-commit-config.yaml.jinja
-default_language_version:
-  python: python{{ python_version }}
-
+# Do not set default_language_version to a specific minor (e.g. python3.12).
+# pre-commit/virtualenv only discovers system PATH interpreters, not
+# uv-managed ones, so a pin fails when that binary is missing even if
+# `uv python install` succeeded for the project venv.
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.13.0
